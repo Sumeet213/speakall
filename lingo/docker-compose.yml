@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - LINGO_API_KEY=${LINGO_API_KEY}
+      - REDIS_HOST=redis
+      - TARGET_API=https://jsonplaceholder.typicode.com
+    depends_on:
+      - redis
+    volumes:
+      - ./backend/src:/app/src
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  demo:
+    build:
+      context: ./demo
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    volumes:
+      - ./demo:/app
+      - /app/node_modules
+      - /app/.next
